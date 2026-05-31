@@ -41,6 +41,23 @@ export default function SettingsScreen() {
             <Text className="text-base text-muted">Optimize for free-tier AI usage</Text>
           </View>
 
+          {/* Navigation Links */}
+          <View className="gap-2">
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push("/agent-status");
+              }}
+              style={({ pressed }) => ({
+                backgroundColor: colors.primary,
+                opacity: pressed ? 0.9 : 1,
+              })}
+              className="rounded-xl py-3 px-6 items-center"
+            >
+              <Text className="text-white font-semibold text-base">View LLM Agents</Text>
+            </Pressable>
+          </View>
+
           {/* Free-Tier Optimization Section */}
           <View className="gap-4">
             <Text className="text-lg font-bold text-foreground">Free-Tier Optimization</Text>

@@ -1,5 +1,7 @@
 import { invokeLLM } from "./llm";
 
+import { llmClient } from "./llmClient";
+
 /**
  * Task types that Launchpad can route to
  */
@@ -64,52 +66,31 @@ Guidelines for enhancement:
 - For general: ensure clarity and actionability`;
 
   try {
-    const response = await invokeLLM({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "prompt_enhancement",
-          strict: true,
-          schema: {
-            type: "object",
-            properties: {
-              enhancedPrompt: {
-                type: "string",
-                description: "The improved version of the prompt",
-              },
-              taskType: {
-                type: "string",
-                enum: ["image_generation", "code_generation", "research", "writing", "general"],
-                description: "The classified task type",
-              },
-              confidence: {
-                type: "integer",
-                minimum: 0,
-                maximum: 100,
-                description: "Confidence score for the classification",
-              },
-              reasoning: {
-                type: "string",
-                description: "Explanation for the classification",
-              },
-            },
-            required: ["enhancedPrompt", "taskType", "confidence", "reasoning"],
-            additionalProperties: false,
-          },
-        },
-      },
+    // Use the multi-agent LLM client with intelligent fallback routing
+    const response = await llmClient.executeWithFallback({
+      prompt: userPrompt,
+      systemPrompt,
+      maxTokens: 1000,
+      temperature: 0.7,
     });
 
-    const content = response.choices[0].message.content;
+    const content = response.content;
     if (!content || typeof content !== "string") {
       throw new Error("No response from LLM or invalid response format");
     }
 
-    const parsed = JSON.parse(content);
+    let parsed;
+    try {
+      parsed = JSON.parse(content);
+    } catch (e) {
+      // If JSON parsing fails, try to extract JSON from the response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        parsed = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error("Could not parse LLM response as JSON");
+      }
+    }
 
     return {
       originalPrompt: userPrompt,
