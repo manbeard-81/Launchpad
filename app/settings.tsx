@@ -54,7 +54,7 @@ export default function SettingsScreen() {
               })}
               className="rounded-xl py-3 px-6 items-center"
             >
-              <Text className="text-white font-semibold text-base">View LLM Agents</Text>
+              <Text className="text-white font-semibold text-base">View LLM Gateway</Text>
             </Pressable>
           </View>
 

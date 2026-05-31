@@ -73,3 +73,12 @@
 - [ ] Add automatic retry logic with exponential backoff (future enhancement)
 - [ ] Create API key management UI in Settings (future enhancement)
 - [x] Add agent health monitoring and status display
+
+## Backend Proxy/Gateway
+
+- [x] Build LLM gateway to handle all provider integrations server-side
+- [x] Load API keys from environment variables (no user configuration needed)
+- [x] Implement provider selection and fallback logic in gateway
+- [x] Update prompt service to use gateway instead of direct client
+- [x] Update routers to expose gateway status and provider controls
+- [x] Update frontend to display gateway status (no API key setup required)

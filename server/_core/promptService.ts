@@ -1,6 +1,6 @@
 import { invokeLLM } from "./llm";
 
-import { llmClient } from "./llmClient";
+import { llmGateway } from "./llmGateway";
 
 /**
  * Task types that Launchpad can route to
@@ -66,8 +66,8 @@ Guidelines for enhancement:
 - For general: ensure clarity and actionability`;
 
   try {
-    // Use the multi-agent LLM client with intelligent fallback routing
-    const response = await llmClient.executeWithFallback({
+    // Use the LLM gateway with intelligent fallback routing
+    const response = await llmGateway.executeRequest({
       prompt: userPrompt,
       systemPrompt,
       maxTokens: 1000,

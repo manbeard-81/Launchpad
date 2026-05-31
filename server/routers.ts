@@ -5,8 +5,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { enhanceAndClassifyPrompt } from "./_core/promptService";
 import { executePromptWithTool } from "./_core/toolRouter";
-import { llmClient } from "./_core/llmClient";
-import { apiKeyManager } from "./_core/apiKeyManager";
+import { llmGateway } from "./_core/llmGateway";
 
 export const appRouter = router({
   system: systemRouter,
@@ -51,39 +50,21 @@ export const appRouter = router({
         return await executePromptWithTool(input.enhancedPrompt, input.taskType);
       }),
 
-    // Get LLM agent status and health
-    getAgentStatus: publicProcedure.query(() => {
-      return llmClient.getAgentStatus();
+    // Get LLM gateway status (which providers are configured)
+    getGatewayStatus: publicProcedure.query(() => {
+      return llmGateway.getStatus();
     }),
 
-    // Enable/disable an LLM agent
-    setAgentEnabled: publicProcedure
+    // Enable/disable a provider in the gateway
+    setProviderEnabled: publicProcedure
       .input(
         z.object({
-          agentId: z.string(),
+          provider: z.string(),
           enabled: z.boolean(),
         })
       )
       .mutation(({ input }) => {
-        llmClient.setAgentEnabled(input.agentId, input.enabled);
-        return { success: true };
-      }),
-
-    // Get API key configuration status
-    getAPIKeyStatus: publicProcedure.query(() => {
-      return apiKeyManager.getStatus();
-    }),
-
-    // Set API key for a provider
-    setAPIKey: publicProcedure
-      .input(
-        z.object({
-          provider: z.string(),
-          apiKey: z.string(),
-        })
-      )
-      .mutation(({ input }) => {
-        apiKeyManager.setAPIKey(input.provider, input.apiKey);
+        llmGateway.setProviderEnabled(input.provider, input.enabled);
         return { success: true };
       }),
   }),

@@ -24,32 +24,44 @@ export default function AgentStatusScreen() {
   const [agents, setAgents] = useState<AgentStatus[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const getAgentStatusQuery = trpc.launchpad.getAgentStatus.useQuery();
-  const setAgentEnabledMutation = trpc.launchpad.setAgentEnabled.useMutation();
+  const getGatewayStatusQuery = trpc.launchpad.getGatewayStatus.useQuery();
+  const setProviderEnabledMutation = trpc.launchpad.setProviderEnabled.useMutation();
 
   useEffect(() => {
-    if (getAgentStatusQuery.data) {
-      setAgents(getAgentStatusQuery.data as AgentStatus[]);
+    if (getGatewayStatusQuery.data) {
+      // Transform gateway status to agent status format
+      const providers = getGatewayStatusQuery.data.providers || [];
+      const agentList = providers.map((provider: string, index: number) => ({
+        id: provider,
+        name: provider.charAt(0).toUpperCase() + provider.slice(1),
+        provider,
+        isEnabled: true,
+        isHealthy: true,
+        requestCount: 0,
+        failureCount: 0,
+        priority: index + 1,
+      }));
+      setAgents(agentList);
       setLoading(false);
     }
-  }, [getAgentStatusQuery.data]);
+  }, [getGatewayStatusQuery.data]);
 
   const handleBack = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.back();
   };
 
-  const handleToggleAgent = async (agentId: string, currentState: boolean) => {
+  const handleToggleAgent = async (provider: string, currentState: boolean) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     try {
-      await setAgentEnabledMutation.mutateAsync({
-        agentId,
+      await setProviderEnabledMutation.mutateAsync({
+        provider,
         enabled: !currentState,
       });
-      // Refresh agent status
-      getAgentStatusQuery.refetch();
+      // Refresh gateway status
+      getGatewayStatusQuery.refetch();
     } catch (error) {
-      console.error("Error toggling agent:", error);
+      console.error("Error toggling provider:", error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
@@ -81,9 +93,9 @@ export default function AgentStatusScreen() {
                 ← Back
               </Text>
             </TouchableOpacity>
-            <Text className="text-3xl font-bold text-foreground">LLM Agents</Text>
+            <Text className="text-3xl font-bold text-foreground">LLM Gateway</Text>
             <Text className="text-base text-muted">
-              Monitor and manage your AI provider integrations
+              Configured AI providers (no API keys needed)
             </Text>
           </View>
 
@@ -128,7 +140,7 @@ export default function AgentStatusScreen() {
                       </View>
                       <Switch
                         value={agent.isEnabled}
-                        onValueChange={() => handleToggleAgent(agent.id, agent.isEnabled)}
+                        onValueChange={() => handleToggleAgent(agent.provider, agent.isEnabled)}
                         trackColor={{ false: colors.border, true: colors.primary }}
                         thumbColor="white"
                       />
@@ -174,26 +186,14 @@ export default function AgentStatusScreen() {
 
               {/* Info Section */}
               <View className="bg-surface rounded-lg p-4 border border-border gap-3 mt-4">
-                <Text className="text-sm font-bold text-foreground">How It Works</Text>
+                <Text className="text-sm font-bold text-foreground">Gateway Architecture</Text>
                 <Text className="text-xs text-muted leading-relaxed">
-                  Launchpad automatically routes requests to the next available agent if one fails. Agents are prioritized by health status and cost efficiency.
+                  All API keys are managed server-side. The app does not require any configuration—requests automatically route through the gateway with intelligent fallback.
                 </Text>
                 <Text className="text-xs text-muted leading-relaxed">
                   If Gemini hits a rate limit, the request automatically falls back to Groq or Mistral without any user intervention.
                 </Text>
               </View>
-
-              {/* Configuration Reminder */}
-              <Pressable
-                onPress={() => router.push("/settings")}
-                style={({ pressed }) => ({
-                  backgroundColor: colors.primary,
-                  opacity: pressed ? 0.9 : 1,
-                })}
-                className="rounded-xl py-4 px-6 items-center mt-4"
-              >
-                <Text className="text-white font-semibold text-base">Configure API Keys</Text>
-              </Pressable>
             </>
           )}
         </View>
