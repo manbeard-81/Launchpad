@@ -1,0 +1,44 @@
+# Launchpad - Project TODO
+
+## Core Features
+
+- [x] Prompt enhancement engine (backend LLM integration)
+- [x] Task classification system (detect task type from prompt)
+- [x] AI tool routing logic (route to appropriate service)
+- [x] Image generation integration
+- [x] Code generation integration
+- [x] Research/web search integration
+- [x] Writing enhancement integration
+- [x] General LLM fallback
+
+## UI Screens
+
+- [x] Home screen with quick-start and recent history
+- [x] Prompt input screen with text field
+- [x] Enhanced prompt review screen with edit capability
+- [x] Task classification display screen
+- [x] Results screen (polymorphic for different task types)
+- [x] History screen with search/filter
+- [ ] Settings screen (optional)
+
+## Data & Storage
+
+- [x] Local history storage (AsyncStorage)
+- [x] History persistence across app sessions
+- [x] Search and filter history by task type
+- [x] Delete history items
+
+## Branding & Polish
+
+- [x] Generate custom Launchpad logo/icon
+- [x] Update app.config.ts with "Launchpad" branding
+- [x] Configure theme colors
+- [x] Add loading states and feedback
+- [x] Add haptic feedback for interactions
+
+## Testing & Delivery
+
+- [x] End-to-end flow testing
+- [ ] Error handling and edge cases
+- [ ] Performance optimization
+- [x] Create checkpoint for delivery
