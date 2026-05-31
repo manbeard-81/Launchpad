@@ -36,6 +36,22 @@
 - [x] Add loading states and feedback
 - [x] Add haptic feedback for interactions
 
+## Prompt Templates
+
+- [x] Create template library (blog writing, API docs, unit tests, etc.)
+- [x] Build template selection UI
+- [x] Template preview and customization
+- [ ] Save custom templates (future enhancement)
+
+## Free-Tier Optimization
+
+- [x] Agent rotation system (pool of LLM providers)
+- [x] Response truncation (limit token usage)
+- [x] Conversation reset mechanism (prevent chat snowballing)
+- [x] Cost-aware routing (choose cheapest option)
+- [x] Rate limiting and quota tracking
+- [x] Brief response mode toggle
+
 ## Testing & Delivery
 
 - [x] End-to-end flow testing

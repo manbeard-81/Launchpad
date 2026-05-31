@@ -122,6 +122,24 @@ export default function HomeScreen() {
             </Pressable>
 
             <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push("/templates");
+              }}
+              style={({ pressed }) => ({
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                opacity: pressed ? 0.7 : 1,
+              })}
+              className="rounded-xl py-4 px-6 items-center"
+            >
+              <Text style={{ color: colors.foreground }} className="font-semibold text-base">
+                Browse Templates
+              </Text>
+            </Pressable>
+
+            <Pressable
               onPress={handleViewHistory}
               style={({ pressed }) => ({
                 backgroundColor: colors.surface,
@@ -133,6 +151,24 @@ export default function HomeScreen() {
             >
               <Text style={{ color: colors.foreground }} className="font-semibold text-base">
                 View History
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push("/settings");
+              }}
+              style={({ pressed }) => ({
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+                opacity: pressed ? 0.7 : 1,
+              })}
+              className="rounded-xl py-4 px-6 items-center"
+            >
+              <Text style={{ color: colors.foreground }} className="font-semibold text-base">
+                Settings
               </Text>
             </Pressable>
           </View>

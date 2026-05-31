@@ -1,15 +1,23 @@
 import { ScrollView, Text, View, TouchableOpacity, TextInput, ActivityIndicator, Pressable } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as Haptics from "expo-haptics";
 import { trpc } from "@/lib/trpc";
 
 export default function PromptInputScreen() {
   const router = useRouter();
   const colors = useColors();
+  const params = useLocalSearchParams();
   const [prompt, setPrompt] = useState("");
+  const [templateName, setTemplateName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (params.templateName) {
+      setTemplateName(params.templateName as string);
+    }
+  }, [params.templateName]);
 
   const enhanceMutation = trpc.launchpad.enhancePrompt.useMutation({
     onSuccess: (data) => {
@@ -61,6 +69,12 @@ export default function PromptInputScreen() {
             <Text className="text-base text-muted">
               Paste or type a prompt you'd like to enhance. The weaker the prompt, the better the improvement!
             </Text>
+            {templateName && (
+              <View className="bg-surface rounded-lg px-3 py-2 border border-border mt-2">
+                <Text className="text-xs text-muted">Using Template:</Text>
+                <Text className="text-sm font-semibold text-foreground">{templateName}</Text>
+              </View>
+            )}
           </View>
 
           {/* Input Field */}
